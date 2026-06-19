@@ -1,0 +1,123 @@
+laberinto = [
+    ['F', 1, 1, 1, 0, 1, 1, 1, 1],
+    [-2, 0, 0, -1, 0, 1, 0, 1, 0],
+    [1, 1, 0, 1, 1, 1, 0, 1, 0],
+    [0, 1, 0, -1, 0, 0, 0, -1, 0],
+    [1, 1, 1, 1, 1, 1, 1, 1, 0],
+    [1, 0, 0, 0, 0, 0, 0, 1, 1],
+    [1, 1, 1, 1, -1, 1, 1, 1, 0],
+    [1, 0, 0, 1, 0, 1, 0, 1, 0],
+    ['I', 1, -1, 1, 1, 1, 0, 1, 1]
+]
+N = 9
+camino = []
+movimientos = [
+    (1, 0),
+    (0, 1),
+    (-1, 0),
+    (0, -1)
+]
+
+# funciones 
+def costoCelda(valor):
+
+    if valor == -1:
+        return 1
+
+    if valor == -2:
+        return 2
+
+    return 0
+
+
+def celdaValida(fila, columna, visitado):
+
+    if fila < 0 or fila >= N:
+        return False
+
+    if columna < 0 or columna >= N:
+        return False
+
+    if visitado[fila][columna]:
+        return False
+
+    if laberinto[fila][columna] == 0:
+        return False
+
+    return True
+
+
+def resolver(fila, columna, vidas, visitado):
+
+    if vidas <= 0:
+        return False
+
+    if (fila, columna) == (8, 0):
+        camino.append((fila, columna))
+        return True
+
+    visitado[fila][columna] = True
+    camino.append((fila, columna))
+
+    for df, dc in movimientos:
+
+        nuevaFila = fila + df
+        nuevaColumna = columna + dc
+
+        if celdaValida(nuevaFila, nuevaColumna, visitado):
+
+            valor = laberinto[nuevaFila][nuevaColumna]
+
+            vidasRestantes = vidas - costoCelda(valor)
+
+            if resolver(
+                nuevaFila,
+                nuevaColumna,
+                vidasRestantes,
+                visitado
+            ):
+                return True
+            
+    camino.pop()
+    visitado[fila][columna] = False
+
+    return False
+
+
+
+
+
+visitado = [[False] * N for _ in range(N)]
+
+print("---Laberinto---\n")
+
+for fila in laberinto:
+    print(fila)
+
+encontrado = resolver(0, 0, 3, visitado)
+
+if encontrado:
+
+    print("\nSalida encontrada !!\n")
+
+    print("Recorrido:")
+
+    for i, posicion in enumerate(camino):
+        print(f"Paso {i+1}: {posicion}")
+
+    MCamino = [['.' for _ in range(N)] for _ in range(N)]
+
+    for f, c in camino:
+        MCamino[f][c] = '*'
+
+    MCamino[0][0] = 'F'
+    MCamino[8][0] = 'I'
+
+    print("\n Camino encontrado:\n")
+
+    for fila in MCamino:
+        print(" ".join(map(str, fila)))
+
+else:
+
+    print("\n No hay un camino valido ):")
